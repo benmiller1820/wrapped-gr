@@ -7,6 +7,7 @@ const CONFIG = {
   nickname: 'Grace', // shown on the box lid and the final screen
   themeColor: '#1f5a32',
   puzzleImage: 'assets/face.png',
+  puzzleLookalikes: [2, 5], // tiles that look identical, counted from 0 (left to right, top to bottom)
 
   riddle: {
     prompt: 'Her name is Teddy and she\'s always ready, ______',

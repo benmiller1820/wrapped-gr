@@ -8,7 +8,7 @@ const TAPE_PULLS = 4;             // taps per piece of tape (a drag counts as tw
 const PAPER_STEP = 0.25;          // how far one pull or tap peels the paper
 const PAPER_DONE = 0.7;           // past this, the rest tears off by itself
 const PUZZLE_SIZE = 3;            // 3 = 3x3, 4 = 4x4
-const PUZZLE_SHUFFLE = 20;        // random moves used to scramble the puzzle
+const PUZZLE_SHUFFLE = 10;        // random moves used to scramble the puzzle
 const GUESSES_BEFORE_REVEAL = 3;
 
 const $ = (sel) => document.querySelector(sel);
@@ -744,7 +744,9 @@ const STAND_IN = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://
 // S.tiles[position] = which piece is there; the last piece is the gap
 function showPuzzle() {
   const n = PUZZLE_SIZE, gap = n * n - 1;
-  const isSolved = () => S.tiles.every((t, i) => t === i);
+  // Blank tiles that look the same may sit in each other's places
+  const alike = CONFIG.puzzleLookalikes;
+  const isSolved = () => S.tiles.every((t, i) => t === i || (alike.includes(t) && alike.includes(i)));
   const neighbours = (p) => [p - n, p + n, p % n ? p - 1 : -1, p % n < n - 1 ? p + 1 : -1].filter((q) => q >= 0 && q < n * n);
   const swap = (a, b) => { [S.tiles[a], S.tiles[b]] = [S.tiles[b], S.tiles[a]]; };
 
@@ -791,6 +793,9 @@ function showPuzzle() {
   });
   const title = el('h2', { textContent: 'Put the face back together.' });
   const finish = () => {
+    S.tiles.sort((a, b) => a - b); // put any lookalikes in their true places
+    save();
+    place();
     board.classList.add('solved');
     title.textContent = 'Beautiful.';
     board.after(nextButton());
