@@ -95,6 +95,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   border-block: 2px dashed #fff5;
 }
 
+#screen .btn { transition: transform .1s, box-shadow .1s, opacity .6s; }
+#screen .late { visibility: hidden; opacity: 0; }
+
 /* ---------- Instruction label ---------- */
 #say {
   position: absolute;

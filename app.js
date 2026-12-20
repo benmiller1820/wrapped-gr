@@ -11,6 +11,7 @@ const PUZZLE_SIZE = 3;            // 3 = 3x3, 4 = 4x4
 const PUZZLE_SHUFFLE = 10;        // random moves used to scramble the puzzle
 const MOVES_BEFORE_OFFER = 50;    // then a button offers to solve the puzzle
 const GUESSES_BEFORE_REVEAL = 3;
+const COMPUTER_WAIT = 10;         // seconds before the button shows on the computer screen
 const MUSIC_VOLUME = 0.7;         // during the challenges; 0 turns the music off
 
 const $ = (sel) => document.querySelector(sel);
@@ -812,9 +813,9 @@ function showUnknowable() {
 // Stand-in until assets/face.png exists, so the puzzle still works
 const STAND_IN = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90" width="900" height="900"><rect width="90" height="90" fill="#f0b93a"/><circle cx="45" cy="45" r="36" fill="#ffe08a"/><circle cx="32" cy="36" r="5"/><circle cx="58" cy="36" r="5"/><path d="M25 53Q45 78 65 53" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg>');
 
-// S.tiles[position] = which piece is there; the last piece is the gap
+// S.tiles[position] = which piece is there; CONFIG.puzzleGap is the missing piece
 function showPuzzle() {
-  const n = PUZZLE_SIZE, gap = n * n - 1;
+  const n = PUZZLE_SIZE, gap = CONFIG.puzzleGap;
   // Blank tiles that look the same may sit in each other's places
   const alike = CONFIG.puzzleLookalikes;
   const fits = (t, i) => t === i || (alike.includes(t) && alike.includes(i));
@@ -931,16 +932,15 @@ function showPuzzle() {
 
 // ---------- 4. Computer ----------
 function showGate() {
-  fullScreen(
-    el('h1', { textContent: 'Go get your computer.' }),
-    el('button', {
-      className: 'btn', textContent: 'I’m ready', onclick() {
-        sound.cheer();
-        go('reveal');
-        confetti(220, 0.5, 0.4);
-      },
-    }),
-  );
+  const button = el('button', {
+    className: 'btn late', textContent: 'I’m ready', onclick() {
+      sound.cheer();
+      go('reveal');
+      confetti(220, 0.5, 0.4);
+    },
+  });
+  fullScreen(el('h1', { textContent: 'Go get your computer.' }), button);
+  setTimeout(() => button.classList.remove('late'), COMPUTER_WAIT * 1000);
 }
 
 // ---------- 5. Reveal ----------
