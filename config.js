@@ -1,0 +1,28 @@
+/* Everything personal to this site. app.js and style.css are shared.
+   Answers are stored as checksums so view-source doesn't spoil them. To change one,
+   open the site, run hashAnswer("new answer") in the browser console and paste the result.
+   For the base64 values, run btoa("text") in the console. */
+const CONFIG = {
+  name: 'Grace',
+  nickname: 'Grace', // shown on the box lid and the final screen
+  themeColor: '#1f5a32',
+  puzzleImage: 'assets/face.png',
+
+  riddle: {
+    prompt: 'Her name is Teddy and she\'s always ready, ______',
+    answers: ['2ez8qkat012', '77ypwm7jrv'],
+  },
+
+  pigLatin: {
+    phrase: 'Enbayway Inksthayway Eshayway Unnyfayway',
+    answers: ['cjopcqo6ez'],
+  },
+
+  unknowable: {
+    question: 'How many running miles has Ben logged on Strava without telling you?',
+    answers: ['uvqa3at41j', 'u47rxdfjki'],
+    reveal: 'MA==', // base64, shown after three wrong guesses
+  },
+
+  finalUrl: 'aHR0cHM6Ly9ncmFjZW1taWxsZXIuY29tL3RyYWluLw==', // base64
+};

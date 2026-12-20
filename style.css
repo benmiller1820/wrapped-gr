@@ -1,0 +1,305 @@
+/* Shared by both sites. The colour comes from config.js via --theme. */
+:root {
+  --theme: #a8324a;
+  --deep: color-mix(in srgb, var(--theme) 45%, #120c10);
+  --pale: color-mix(in srgb, var(--theme) 10%, #ffffff);
+  --ink: color-mix(in srgb, var(--theme) 30%, #17121a);
+  --gold: #f0b93a;
+  --gold-dark: #a86d10;
+  --card: #c99a66;
+  --round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--deep);
+}
+body {
+  font-family: var(--round);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  max-width: 62vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  container-type: size;
+  background: #5d4026;
+  perspective: 1400px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (min-width: 62vh) { #stage { box-shadow: 0 0 80px #0008; } }
+
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+.btn {
+  min-height: 56px;
+  padding: 14px 34px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #2b1c05;
+  font-size: 1.2rem;
+  font-weight: 800;
+  box-shadow: 0 5px 0 var(--gold-dark);
+  transition: transform .1s, box-shadow .1s;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--gold-dark); }
+
+/* ---------- Full-screen messages ---------- */
+#screen {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  padding: 32px 24px;
+  text-align: center;
+  background: var(--deep);
+  color: #fff;
+}
+#screen h1 {
+  font-size: min(15cqw, 10cqh);
+  line-height: 1.04;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+#screen p { font-size: 1.15rem; line-height: 1.45; color: #fffc; text-wrap: balance; }
+#screen .url {
+  font-family: var(--mono);
+  font-size: min(4.7cqw, 30px);
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  padding: 1.2em 0;
+  width: 100%;
+  border-block: 2px dashed #fff5;
+}
+
+/* ---------- Instruction label ---------- */
+#say {
+  position: absolute;
+  z-index: 20;
+  top: max(9%, env(safe-area-inset-top));
+  left: 50%;
+  width: max-content;
+  max-width: 78%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1.3;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: 0 4px 14px #0005;
+  pointer-events: none;
+}
+#say:empty { display: none; }
+#say.pop { animation: say-pop .35s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes say-pop { from { transform: translateX(-50%) scale(.86) rotate(-2deg); } }
+
+/* ---------- Ribbon and bow ---------- */
+#ribbon { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+#ribbon i { position: absolute; transition: transform .9s cubic-bezier(.6, 0, .8, .4); box-shadow: 0 3px 10px #0005; }
+.rib-v { left: 43.5%; width: 13%; top: -2%; height: 104%;
+  background: linear-gradient(90deg, #c98c1c, #f7cf62 22%, #f0b93a 50%, #ffdf86 74%, #c98c1c); }
+.rib-h { top: calc(50% - 6.5cqw); height: 13cqw; left: -2%; width: 104%;
+  background: linear-gradient(#ffdf86, #f0b93a 40%, #f7cf62 70%, #b97f17); }
+#ribbon.off .rib-v { transform: translateY(105%); }
+#ribbon.off .rib-h { transform: translateX(105%); }
+
+#bow {
+  position: absolute;
+  z-index: 6;
+  left: 1%;
+  width: 98%;
+  top: 50%;
+  aspect-ratio: 400 / 440;
+  transform: translateY(-50%);
+  overflow: visible;
+  touch-action: none;
+  filter: drop-shadow(0 6px 6px #0005);
+}
+#bow g { transition: transform .45s cubic-bezier(.3, 1.7, .5, 1), opacity .45s; }
+#bow .dragging, #bow .dragging g { transition: none; }
+#bow .loop { cursor: grab; }
+#bow .idle { filter: brightness(.8) saturate(.85); }
+#bow .active .wag { animation: wag 1s ease-in-out infinite alternate; }
+@keyframes wag { from { transform: rotate(-7deg); } to { transform: rotate(7deg) scaleX(1.08); } }
+#bow .shake { animation: bow-shake .4s; }
+@keyframes bow-shake { 25% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } 75% { transform: rotate(-3deg); } }
+
+/* ---------- Wrapping paper ---------- */
+#paper { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+#corners { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.corner { position: absolute; pointer-events: auto; touch-action: none; cursor: grab; border-radius: 50%; }
+
+.tape {
+  position: absolute;
+  z-index: 8;
+  width: 34cqw;
+  height: 12cqw;
+  padding: 0;
+  touch-action: none;
+  transform: translate(-50%, -50%) rotate(var(--r));
+  --p: 0;
+}
+.tape .strip {
+  position: absolute;
+  inset: 0;
+  right: calc(var(--p) * 100%);
+  background: linear-gradient(#fffc, #fff8 30%, #fff9 70%, #fffb);
+  box-shadow: 0 1px 3px #0004;
+  clip-path: polygon(0 0, 3% 12%, 0 25%, 3% 37%, 0 50%, 3% 62%, 0 75%, 3% 87%, 0 100%, 100% 100%, 100% 0);
+  transition: right .25s;
+}
+.tape .roll {
+  position: absolute;
+  top: -5%;
+  height: 110%;
+  right: calc(var(--p) * 100% - var(--p) * 9cqw);
+  width: calc(var(--p) * 16cqw);
+  border-radius: 3cqw / 50%;
+  background: linear-gradient(90deg, #d9d4c8, #fff 35%, #efeade 60%, #b3ab99);
+  box-shadow: 4px 4px 8px #0005;
+  transition: right .25s, width .25s;
+}
+.tape.gone { pointer-events: none; animation: tape-off .55s ease-in forwards; }
+@keyframes tape-off {
+  30% { transform: translate(-50%, -80%) rotate(calc(var(--r) - 25deg)) scale(1.1); opacity: 1; }
+  100% { transform: translate(-160%, 160%) rotate(calc(var(--r) + 260deg)) scale(.5); opacity: 0; }
+}
+
+/* ---------- Box ---------- */
+#lid { position: absolute; inset: 0; z-index: 2; transform-origin: 50% 0; backface-visibility: hidden; }
+.lid-face {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  color: #4a2f16;
+  background:
+    linear-gradient(90deg, #0002, #0000 6% 94%, #0002),
+    repeating-linear-gradient(90deg, #0000 0 7px, #7a4d1f14 7px 9px),
+    var(--card);
+}
+.lid-for { font-size: min(13cqw, 64px); font-weight: 900; letter-spacing: -.02em; transform: rotate(-4deg); }
+.lid-stamp { font-size: 1.1rem; font-weight: 800; padding: 8px 16px; border: 3px solid #4a2f1699; color: #4a2f16cc; transform: rotate(3deg); }
+#lid.opening { animation: lid-open 2s forwards; }
+@keyframes lid-open {
+  0%, 12%, 24%, 36% { transform: none; }
+  6% { transform: rotate(-1.5deg) translateY(-6px); }
+  18% { transform: rotate(1.8deg) translateY(-9px); }
+  30% { transform: rotate(-2deg) translateY(-12px); }
+  46% { transform: scale(.97); animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+  100% { transform: rotateX(112deg) translateY(-12%); }
+}
+
+/* ---------- Challenges, on a gift tag inside the box ---------- */
+#inside {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  padding: max(7cqh, env(safe-area-inset-top)) 20px 40px;
+  background:
+    radial-gradient(120% 60% at 50% 0, color-mix(in srgb, var(--theme) 80%, #fff) 0, #0000 75%),
+    var(--deep);
+}
+.tag {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 62px 24px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 32px, var(--deep) 11px, var(--gold) 12px 16px, #0000 17px), #fffdf8;
+  clip-path: polygon(16% 0, 84% 0, 100% 72px, 100% 100%, 0 100%, 0 72px);
+  animation: tag-in .6s cubic-bezier(.3, 1.5, .5, 1) backwards;
+}
+@keyframes tag-in { from { transform: translateY(60px) rotate(5deg); opacity: 0; } }
+.tag .step { font-size: .95rem; font-weight: 700; color: color-mix(in srgb, var(--theme) 75%, #222); }
+.tag h2 { font-size: 1.7rem; line-height: 1.18; font-weight: 900; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: break-word; }
+.tag p { font-size: 1.05rem; line-height: 1.45; text-wrap: pretty; }
+.tag .rule { padding: 14px 16px; background: var(--pale); border-radius: 10px; font-size: 1rem; }
+.tag form { display: flex; flex-direction: column; gap: 16px; }
+.tag input {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 16px;
+  font: 700 1.2rem var(--round);
+  color: var(--ink);
+  text-align: center;
+  background: #fff;
+  border: 2px solid color-mix(in srgb, var(--theme) 55%, #999);
+  border-radius: 12px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.tag input::placeholder { color: #6d6670; font-weight: 600; }
+.tag .note { min-height: 1.45em; font-weight: 800; color: color-mix(in srgb, var(--theme) 85%, #000); }
+.tag .big-answer { font-size: 2.6rem; font-weight: 900; color: var(--theme); }
+.tag .btn { align-self: center; }
+.tag.wrong { animation: wrong .4s; }
+@keyframes wrong { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+
+.puzzle {
+  position: relative;
+  width: 100%;
+  max-width: 46cqh;
+  margin: 0 auto;
+  aspect-ratio: 1;
+  background: var(--deep);
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: none;
+}
+.tile {
+  position: absolute;
+  padding: 0;
+  width: calc(100% / var(--n));
+  height: calc(100% / var(--n));
+  overflow: hidden;
+  border: 1.5px solid var(--deep);
+  border-radius: 6px;
+  background: var(--pale);
+  transition: left .14s, top .14s, opacity .5s, border-color .5s;
+  touch-action: none;
+}
+.tile img, .tile svg { position: absolute; width: calc(100% * var(--n)); height: calc(100% * var(--n)); max-width: none; object-fit: cover; pointer-events: none; }
+.tile.blank { opacity: 0; pointer-events: none; }
+.puzzle.solved .tile { opacity: 1; border-width: 0; border-radius: 0; pointer-events: none; }
+
+#confetti { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  #bow .active .wag, .tag, .tag.wrong, #say.pop, #bow .shake { animation: none; }
+  #lid.opening { animation: lid-fade .6s forwards; }
+  @keyframes lid-fade { to { opacity: 0; } }
+}

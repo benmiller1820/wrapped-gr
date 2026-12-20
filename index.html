@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#222222">
+  <title>Open me</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <!-- Layers, bottom to top: box interior, lid, paper, tape, ribbon, bow -->
+    <section id="inside" aria-live="polite"></section>
+    <div id="lid" aria-hidden="true">
+      <div class="lid-face">
+        <p class="lid-for">For <span id="lid-name"></span></p>
+        <p class="lid-stamp">This way up</p>
+      </div>
+    </div>
+    <svg id="paper" aria-hidden="true"></svg>
+    <div id="tapes"></div>
+    <div id="corners"></div>
+    <div id="ribbon" aria-hidden="true"><i class="rib-v"></i><i class="rib-h"></i></div>
+    <svg id="bow" viewBox="0 0 400 440" aria-label="A ribbon bow. Drag its loops to untie it."></svg>
+    <p id="say" role="status"></p>
+    <section id="screen"></section>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+  </main>
+  <noscript>This present needs JavaScript to open.</noscript>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
