@@ -10,6 +10,7 @@ const PAPER_DONE = 0.7;           // past this, the rest tears off by itself
 const PUZZLE_SIZE = 3;            // 3 = 3x3, 4 = 4x4
 const PUZZLE_SHUFFLE = 10;        // random moves used to scramble the puzzle
 const GUESSES_BEFORE_REVEAL = 3;
+const MUSIC_VOLUME = 0.7;         // during the challenges; 0 turns the music off
 
 const $ = (sel) => document.querySelector(sel);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -70,6 +71,7 @@ function unlockAudio() {
       audio = new (window.AudioContext || window.webkitAudioContext)();
     }
     if (audio.state !== 'running') audio.resume().catch(() => {});
+    updateMusic();
   } catch { /* no audio, carry on silently */ }
 }
 // Re-unlock after a reload or a locked phone: any touch will do.
@@ -77,7 +79,7 @@ for (const type of ['pointerdown', 'pointerup', 'keydown']) {
   addEventListener(type, () => { if (S.phase !== 'ready') unlockAudio(); }, true);
 }
 
-function tone(from, to, length, { type = 'triangle', gain = 0.2, at = 0 } = {}) {
+function tone(from, to, length, { type = 'triangle', gain = 0.2, at = 0, out = audio?.destination } = {}) {
   if (!audio) return;
   const t = audio.currentTime + at;
   const osc = audio.createOscillator(), amp = audio.createGain();
@@ -87,7 +89,7 @@ function tone(from, to, length, { type = 'triangle', gain = 0.2, at = 0 } = {}) 
   amp.gain.setValueAtTime(0.0001, t);
   amp.gain.exponentialRampToValueAtTime(gain, t + 0.015);
   amp.gain.exponentialRampToValueAtTime(0.0001, t + length);
-  osc.connect(amp).connect(audio.destination);
+  osc.connect(amp).connect(out);
   osc.start(t);
   osc.stop(t + length + 0.02);
 }
@@ -127,6 +129,73 @@ const sound = {
   slide: () => tone(170, 120, 0.07, { gain: 0.25 }),
   thud: () => tone(130, 50, 0.16, { type: 'sine', gain: 0.5 }),
 };
+
+// ---------- Music: a slapstick oom-pah "Three Blind Mice" (public domain) ----------
+// One entry per 6/8 bar: [semitones above the key note, length in eighths]
+const MICE = [[4, 3], [2, 3]], HOME = [[0, 6]], RUN = [[7, 3], [5, 2], [5, 1]];
+const CHASE = [[12, 2], [12, 1], [11, 1], [9, 1], [11, 1]], WIFE = [[12, 2], [7, 1], [7, 2], [7, 1]];
+const TUNE = [
+  MICE, HOME, MICE, HOME, RUN, [[4, 6]], RUN, [[4, 5], [7, 1]],
+  CHASE, WIFE, CHASE, WIFE,
+  [[12, 1], [12, 1], [12, 1], [11, 1], [9, 1], [11, 1]], [[12, 1], [7, 1], [7, 1], [7, 2], [5, 1]],
+  MICE, HOME,
+];
+const PASSES = [ // each time round it gets sillier, then starts over
+  { key: 0, beat: 0.165 }, { key: 2, beat: 0.15 }, { key: 4, beat: 0.135 }, { key: -3, beat: 0.2 },
+];
+let band = null; // { out, timer, bar, next } while playing
+
+function playBar(bar, start, out) {
+  const { key, beat } = PASSES[Math.floor(bar / TUNE.length) % PASSES.length];
+  const i = bar % TUNE.length, notes = TUNE[i];
+  const pitch = (semitones) => 440 * 2 ** ((semitones + key) / 12);
+  const play = (from, to, eighth, length, type, gain) =>
+    tone(from, to, length, { type, gain, out, at: start + eighth * beat - audio.currentTime });
+
+  let at = 0;
+  for (const [note, length] of notes) {
+    play(pitch(note) * 0.96, pitch(note), at, Math.min(length, 3) * beat * 0.95, 'square', 0.16);
+    at += length;
+  }
+  for (const half of [0, 3]) {
+    const tense = half === 3 && (notes === MICE || notes === RUN); // the V7 chord
+    const bass = pitch(tense ? -17 : half ? -17 : -12);
+    play(bass, bass * 0.97, half, beat * 1.5, 'sawtooth', 0.3);
+    for (const n of tense ? [-1, 2, 5] : [0, 4, 7]) play(pitch(n - 12), pitch(n - 12), half + 2, beat * 0.7, 'triangle', 0.12);
+  }
+  // Silly noises while the tune holds a long note
+  if (i === 1 || i === 5) for (const e of [3, 4, 5]) play(1100 - e * 90, 600, e, 0.06, 'sine', 0.5);
+  if (i === 3) play(450, 1700, 3, beat * 2.6, 'sine', 0.22);
+  if (i === 7) play(1600, 350, 2, beat * 2.6, 'sine', 0.22);
+  if (i === 15) [[3, 180], [4, 150], [5, 110]].forEach(([e, hz]) => play(hz * 1.3, hz, e, beat, 'sawtooth', 0.3));
+  return start + 6 * beat;
+}
+function updateMusic() {
+  const wanted = audio && MUSIC_VOLUME > 0 && S.phase === 'challenges';
+  if (wanted && !band) {
+    const out = audio.createGain(), soft = audio.createBiquadFilter();
+    out.gain.value = MUSIC_VOLUME;
+    soft.type = 'lowpass';
+    soft.frequency.value = 2600;
+    out.connect(soft).connect(audio.destination);
+    band = { out, bar: 0, next: audio.currentTime + 0.4 };
+    const queue = () => {
+      if (band.next < audio.currentTime) band.next = audio.currentTime + 0.05; // timers were paused
+      while (band.next < audio.currentTime + 0.6) band.next = playBar(band.bar++, band.next, band.out);
+    };
+    queue();
+    band.timer = setInterval(queue, 150);
+  } else if (!wanted && band) {
+    clearInterval(band.timer);
+    band.out.gain.setTargetAtTime(0, audio.currentTime, 0.08);
+    band = null;
+  }
+}
+// Go quiet when the phone is locked or she switches apps
+document.addEventListener('visibilitychange', () => {
+  if (!audio) return;
+  (document.hidden ? audio.suspend() : audio.resume()).catch(() => {});
+});
 
 // ---------- Confetti ----------
 const canvas = $('#confetti');
@@ -233,6 +302,7 @@ function render() {
   $('#lid').hidden = at > 2;
   $('#inside').hidden = at < 2 || at > 3;
   $('#say').textContent = '';
+  updateMusic();
   PHASES[S.phase]();
 }
 
