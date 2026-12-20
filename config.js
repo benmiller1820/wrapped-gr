@@ -10,7 +10,7 @@ const CONFIG = {
   puzzleLookalikes: [2, 5], // tiles that look identical, counted from 0 (left to right, top to bottom)
 
   riddle: {
-    prompt: 'Her name is Teddy and she\'s always ready, ______',
+    prompt: 'Her name is Teddy and she\'s always ready, word - ________',
     answers: ['2ez8qkat012', '77ypwm7jrv'],
   },
 
