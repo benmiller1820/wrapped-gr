@@ -22,7 +22,7 @@ const CONFIG = {
 
   unknowable: {
     question: 'How many running miles has Ben logged on Strava without telling you?',
-    answers: ['uvqa3at41j', 'u47rxdfjki'],
+    answers: ['uvqa3at41j', 'u47rxdfjki', '2gbggujxcvs'],
     reveal: 'MA==', // base64, shown after three wrong guesses
   },
 
