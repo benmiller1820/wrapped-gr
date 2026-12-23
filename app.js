@@ -12,6 +12,7 @@ const PUZZLE_SHUFFLE = 10;        // random moves used to scramble the puzzle
 const MOVES_BEFORE_OFFER = 50;    // then a button offers to solve the puzzle
 const GUESSES_BEFORE_REVEAL = 3;
 const COMPUTER_WAIT = 10;         // seconds before the button shows on the computer screen
+const REVEAL_WAIT = 20;           // the same on the last screen, for a site that has an extra one
 const MUSIC_VOLUME = 0.7;         // during the challenges; 0 turns the music off
 
 const $ = (sel) => document.querySelector(sel);
@@ -287,7 +288,7 @@ function onEnter(node, action) {
 // ---------- Phases ----------
 const PHASES = {
   ready: showReady, bow: showBow, paper: showPaper,
-  challenges: showChallenge, gate: showGate, reveal: showReveal,
+  challenges: showChallenge, gate: showGate, reveal: showReveal, extra: showExtra,
 };
 function go(phase) {
   S.phase = phase;
@@ -296,7 +297,7 @@ function go(phase) {
 }
 function render() {
   const at = Object.keys(PHASES).indexOf(S.phase);
-  $('#screen').hidden = !['ready', 'gate', 'reveal'].includes(S.phase);
+  $('#screen').hidden = !['ready', 'gate', 'reveal', 'extra'].includes(S.phase);
   $('#ribbon').hidden = at > 1;
   $('#bow').style.display = at > 1 ? 'none' : '';
   $('#paper').style.display = at > 2 ? 'none' : '';
@@ -931,16 +932,21 @@ function showPuzzle() {
 }
 
 // ---------- 4. Computer ----------
+// Takes up its space from the start, so nothing jumps when it appears
+function lateButton(textContent, seconds, onclick) {
+  const button = el('button', { className: 'btn late', textContent, onclick });
+  setTimeout(() => button.classList.remove('late'), seconds * 1000);
+  return button;
+}
 function showGate() {
-  const button = el('button', {
-    className: 'btn late', textContent: 'I’m ready', onclick() {
+  fullScreen(
+    el('h1', { textContent: 'Go get your computer.' }),
+    lateButton('I’m ready', COMPUTER_WAIT, () => {
       sound.cheer();
       go('reveal');
       confetti(220, 0.5, 0.4);
-    },
-  });
-  fullScreen(el('h1', { textContent: 'Go get your computer.' }), button);
-  setTimeout(() => button.classList.remove('late'), COMPUTER_WAIT * 1000);
+    }),
+  );
 }
 
 // ---------- 5. Reveal ----------
@@ -949,6 +955,19 @@ function showReveal() {
     el('h1', { textContent: `Merry Christmas, ${CONFIG.nickname}.` }),
     el('p', { textContent: 'Type this into your computer:' }),
     el('p', { className: 'url', textContent: decode(CONFIG.finalUrl) }),
+    ...(CONFIG.extra ? [lateButton(decode(CONFIG.extra.open), REVEAL_WAIT, () => go('extra'))] : []),
+  );
+}
+
+// ---------- 6. Extra screen, only if config.js has one ----------
+function showExtra() {
+  const { title, text, button, url, note } = CONFIG.extra;
+  fullScreen(
+    el('h1', { textContent: decode(title) }),
+    el('p', { textContent: decode(text) }),
+    el('div', { className: 'go' },
+      el('a', { className: 'btn', href: decode(url), textContent: decode(button) }),
+      el('p', { className: 'small', textContent: decode(note) })),
   );
 }
 

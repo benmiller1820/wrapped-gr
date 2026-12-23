@@ -97,6 +97,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
 #screen .btn { transition: transform .1s, box-shadow .1s, opacity .6s; }
 #screen .late { visibility: hidden; opacity: 0; }
+#screen a.btn { display: inline-block; text-decoration: none; }
+#screen .go { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+#screen .small { font-size: 1rem; }
 
 /* ---------- Instruction label ---------- */
 #say {
