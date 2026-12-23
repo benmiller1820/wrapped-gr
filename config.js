@@ -13,20 +13,22 @@ const CONFIG = {
   riddle: {
     prompt: 'Her name is Teddy and she\'s always ready, word - ________',
     answers: ['2ez8qkat012', '77ypwm7jrv'],
+    shown: ['U2h1ZmZsZQ==', 'Q2FuIHlvdSBzaHVmZmxlPw=='], // base64, shown once they get it right
   },
 
   pigLatin: {
     phrase: 'Enbayway Inksthayway Eshayway Unnyfayway',
     answers: ['cjopcqo6ez'],
+    shown: ['QmVuIHRoaW5rcyBoZeKAmXMgZnVubnk='], // base64, shown once they get it right
   },
 
   unknowable: {
     question: 'How many running miles has Ben logged on Strava without telling you?',
     answers: ['uvqa3at41j', 'u47rxdfjki', '2gbggujxcvs'],
-    reveal: 'MA==', // base64, shown after three wrong guesses
+    reveal: 'MA==', // base64, shown after three wrong guesses or the right answer
   },
 
-  finalUrl: 'aHR0cHM6Ly9ncmFjZW1taWxsZXIuY29tL3RyYWluLw==', // base64
+  finalUrl: 'aHR0cHM6Ly9ncmFjZW1taWxsZXIuY29t', // base64
 
   // An extra screen after the last one. All base64 of UTF-8 text. btoa() fails on curly
   // quotes, so in the console run: btoa(String.fromCharCode(...new TextEncoder().encode("text")))

@@ -753,7 +753,8 @@ function nextButton() {
   });
 }
 
-function answerForm(hashes, onWrong) {
+// `shown` is what the page lists as correct once they get it right (base64)
+function answerForm(hashes, shown, onWrong) {
   const input = el('input', {
     type: 'text', placeholder: 'Your answer', ariaLabel: 'Your answer',
     autocomplete: 'off', autocapitalize: 'off', spellcheck: false, enterKeyHint: 'go',
@@ -768,7 +769,13 @@ function answerForm(hashes, onWrong) {
       sound.cheer();
       confetti(80);
       input.blur();
-      form.replaceWith(el('h2', { textContent: 'Yes!' }), nextButton());
+      form.replaceWith(
+        el('h2', { textContent: 'Yes!' }),
+        el('div', { className: 'correct' },
+          el('p', { textContent: shown.length > 1 ? 'Correct answers:' : 'Correct answer:' }),
+          ...shown.map((answer) => el('p', { className: 'answer', textContent: decode(answer) }))),
+        nextButton(),
+      );
       return;
     }
     S.guesses += 1;
@@ -786,7 +793,7 @@ function answerForm(hashes, onWrong) {
 }
 
 function showRiddle() {
-  tag(el('h2', { textContent: CONFIG.riddle.prompt }), answerForm(CONFIG.riddle.answers));
+  tag(el('h2', { textContent: CONFIG.riddle.prompt }), answerForm(CONFIG.riddle.answers, CONFIG.riddle.shown));
 }
 
 function showPigLatin() {
@@ -794,7 +801,7 @@ function showPigLatin() {
     el('p', { textContent: 'Translate this from Pig Latin:' }),
     el('h2', { textContent: CONFIG.pigLatin.phrase }),
     el('p', { className: 'rule', textContent: 'The rule: leading consonants move to the end + “ay”. A word starting with a vowel just adds “way”.' }),
-    answerForm(CONFIG.pigLatin.answers),
+    answerForm(CONFIG.pigLatin.answers, CONFIG.pigLatin.shown),
   );
 }
 
@@ -806,7 +813,7 @@ function showUnknowable() {
     nextButton(),
   ];
   if (S.guesses >= GUESSES_BEFORE_REVEAL) return card.append(...tell());
-  card.append(answerForm(CONFIG.unknowable.answers, (form) => {
+  card.append(answerForm(CONFIG.unknowable.answers, [CONFIG.unknowable.reveal], (form) => {
     if (S.guesses >= GUESSES_BEFORE_REVEAL) form.replaceWith(...tell());
   }));
 }
